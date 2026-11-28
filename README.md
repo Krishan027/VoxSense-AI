@@ -1,488 +1,267 @@
-\# VoxSense AI
+# VoxSense AI
 
-\### Multimodal Audio Emotion Analysis System
+**Multimodal Audio Emotion Analysis**
 
+VoxSense AI is a locally operated audio analysis application that combines automatic speech recognition, text-based emotion classification, and acoustic emotion analysis.
 
+It processes recorded speech, generates timestamped transcripts, and evaluates each segment using two independent emotion models. Their predictions are combined to provide a unified view of the emotional patterns detected throughout the recording.
 
-VoxSense AI is a local-first audio analysis application that combines speech recognition, text emotion detection, and voice emotion analysis to understand the emotional patterns in spoken conversations.
+The application is built with a Next.js frontend and a FastAPI backend, with AI inference performed locally.
 
+## Overview
 
+Traditional speech transcription systems focus primarily on converting audio into text. VoxSense AI extends this process by examining both the spoken content and characteristics of the voice.
 
-The system converts audio into timestamped transcripts, analyzes each segment using text and audio emotion models, and presents the results through an interactive web interface.
+The analysis pipeline consists of three main stages:
 
+1. **Speech Recognition** – Converts audio recordings into timestamped text segments.
+2. **Emotion Classification** – Evaluates transcript content and vocal characteristics independently.
+3. **Prediction Fusion** – Combines the outputs of both models to produce a final emotion classification.
 
+The results are presented through a web interface containing an emotion-labelled transcript, a timeline, and model prediction details.
 
-\---
+## Features
 
+- Audio upload and processing.
+- Timestamped speech transcription.
+- Text-based emotion classification.
+- Acoustic emotion classification.
+- Combined text and audio emotion predictions.
+- Emotion-coloured transcript.
+- Emotion distribution visualization.
+- Segment-wise emotional timeline.
+- Individual model prediction scores.
+- Local audio and model processing.
 
+## Technology Stack
 
-\## 1. Project Overview
-
-
-
-VoxSense AI aims to make conversations easier to understand by identifying emotional patterns throughout an audio recording.
-
-
-
-It uses two different approaches:
-
-
-
-\- \*\*Text Emotion Analysis:\*\* Detects emotional patterns from the words spoken.
-
-\- \*\*Audio Emotion Analysis:\*\* Analyzes vocal characteristics to estimate emotion from the audio.
-
-
-
-The results are combined using a basic fusion mechanism to produce a final emotion prediction for each transcript segment.
-
-
-
-All core inference is designed to run locally, without requiring paid cloud AI APIs.
-
-
-
-\## 2. Key Features
-
-
-
-\- Audio file upload and processing.
-
-\- Speech-to-text transcription with timestamps.
-
-\- Text-based emotion detection.
-
-\- Voice-based emotion detection.
-
-\- Multimodal emotion fusion.
-
-\- Emotion-colored transcript display.
-
-\- Emotional timeline visualization.
-
-\- Emotion distribution overview.
-
-\- Detailed model score breakdown.
-
-\- Local audio processing and storage.
-
-
-
-\## 3. Technology Stack
-
-
-
-| Component | Technology |
-
+| Layer | Technologies |
 |---|---|
-
 | Frontend | Next.js, React, TypeScript |
-
-| Styling | Tailwind CSS |
-
+| UI Styling | Tailwind CSS |
 | Backend | Python, FastAPI |
-
 | Speech Recognition | Faster-Whisper |
-
-| Text Emotion Model | DistilRoBERTa |
-
-| Audio Emotion Model | Wav2Vec2 |
-
+| Text Classification | DistilRoBERTa |
+| Audio Classification | Wav2Vec2 |
 | Deep Learning | PyTorch |
-
-| Model Integration | Hugging Face Transformers |
-
+| Model Framework | Hugging Face Transformers |
 | Audio Processing | PyAV |
+| Version Control | Git, GitHub |
 
-| Development Tools | VS Code, Git, GitHub |
+## Models and Processing
 
+### 1. Speech Recognition
 
+**Model:** Faster-Whisper (Base)
 
-\## 4. AI Models
+Used to convert uploaded audio into text while retaining segment-level timestamps. These timestamps are used to associate emotion predictions with their corresponding portions of the recording.
 
+### 2. Text Emotion Classification
 
+**Model:** `j-hartmann/emotion-english-distilroberta-base`
 
-\### Speech Recognition
+The transcript segments are passed to a pretrained DistilRoBERTa model. It estimates the emotional category expressed by the text.
 
-\*\*Faster-Whisper (Base Model)\*\*
+Supported categories include anger, disgust, fear, joy, neutral, sadness, and surprise.
 
+### 3. Acoustic Emotion Classification
 
+**Model:** `superb/wav2vec2-base-superb-er`
 
-Converts uploaded audio into text and provides timestamps for individual speech segments.
+This model analyses audio characteristics to estimate emotion from the voice rather than relying exclusively on the words being spoken.
 
+Audio segments are processed as 16 kHz mono samples before classification.
 
+### 4. Multimodal Prediction Fusion
 
-\### Text Emotion Detection
+The text and audio classifiers produce separate emotion scores. VoxSense AI combines these scores to generate a final prediction.
 
-\*\*j-hartmann/emotion-english-distilroberta-base\*\*
+The current implementation uses an equal-weight baseline:
 
+| Input | Weight |
+|---|---:|
+| Text emotion prediction | 50% |
+| Audio emotion prediction | 50% |
 
+When an audio segment is too short for acoustic analysis, the system falls back to the text prediction.
 
-Analyzes transcript text and predicts emotion categories such as anger, joy, sadness, fear, disgust, surprise, and neutral.
+These weights are experimental and are not yet calibrated against a validation dataset.
 
+## System Architecture
 
-
-\### Audio Emotion Detection
-
-\*\*superb/wav2vec2-base-superb-er\*\*
-
-
-
-Analyzes vocal characteristics to estimate emotional patterns directly from speech audio.
-
-
-
-\### Emotion Fusion
-
-
-
-The system combines the predictions from the text and audio models using an experimental equal-weight approach.
-
-
-
-Current baseline:
-
-
-
-\- Text emotion weight: 50%
-
-\- Audio emotion weight: 50%
-
-
-
-If an audio segment is too short for reliable audio analysis, the system falls back to the text emotion prediction.
-
-
-
-\## 5. System Architecture
-
-
-
-The application follows a frontend-backend architecture with a multimodal AI processing pipeline.
-
-
+The application separates the user interface, API layer, and model-processing services.
 
 ```mermaid
-
 flowchart TD
-
-&#x20;   A\[Audio Upload] --> B\[FastAPI Backend]
-
-&#x20;   B --> C\[Audio Processing]
-
-&#x20;   C --> D\[Faster-Whisper]
-
-&#x20;   D --> E\[Timestamped Transcript]
-
-&#x20;   E --> F\[Text Emotion Model]
-
-&#x20;   C --> G\[Audio Emotion Model]
-
-&#x20;   F --> H\[Emotion Fusion]
-
-&#x20;   G --> H
-
-&#x20;   H --> I\[Analysis Results]
-
-&#x20;   I --> J\[Next.js Frontend]
-
-&#x20;   J --> K\[Colored Transcript]
-
-&#x20;   J --> L\[Emotion Timeline]
-
-&#x20;   J --> M\[Emotion Distribution]
-
+    A[Audio Upload] --> B[FastAPI API]
+    B --> C[Audio Processing]
+    C --> D[Faster-Whisper]
+    D --> E[Timestamped Transcript]
+    E --> F[Text Emotion Model]
+    C --> G[Audio Emotion Model]
+    F --> H[Prediction Fusion]
+    G --> H
+    H --> I[Analysis Results]
+    I --> J[Next.js Frontend]
+    J --> K[Emotion-Coloured Transcript]
+    J --> L[Emotion Timeline]
+    J --> M[Emotion Distribution]
 ```
 
-
-
-\## 6. Project Structure
-
-
+## Project Structure
 
 ```text
-
 VoxSense-AI/
-
 │
-
 ├── backend/
-
 │   ├── app/
-
 │   │   ├── api/
-
 │   │   │   └── audio.py
-
 │   │   │
-
 │   │   ├── services/
-
 │   │   │   ├── transcription.py
-
 │   │   │   ├── emotion.py
-
-│   │   │   ├── audio\_emotion.py
-
+│   │   │   ├── audio_emotion.py
 │   │   │   ├── fusion.py
-
 │   │   │   └── analysis.py
-
 │   │   │
-
 │   │   └── main.py
-
 │   │
-
 │   ├── tests/
-
 │   └── requirements.txt
-
 │
-
 ├── frontend/
-
 │   └── src/
-
 │       └── app/
-
 │           └── page.tsx
-
 │
-
 ├── storage/
-
 │   └── audio/
-
 │
-
 ├── .gitignore
-
 └── README.md
-
 ```
 
+## Installation
 
+### Prerequisites
 
-\## 7. Installation and Setup
+- Python 3.14
+- Node.js and npm
+- Git
 
+### Backend
 
-
-\### Prerequisites
-
-
-
-\- Python 3.14
-
-\- Node.js and npm
-
-\- Git
-
-\- VS Code (recommended)
-
-
-
-\### Backend Setup
-
-
-
-Open a terminal in the project directory:
-
-
+Clone the repository and navigate to the backend directory.
 
 ```bash
+git clone https://github.com/Krishan027/VoxSense-AI.git
+cd VoxSense-AI/backend
+```
 
-cd backend
+Create and activate a virtual environment:
 
-
-
-\# Create virtual environment
-
+```cmd
 python -m venv .venv
+.venv\Scripts\activate
+```
 
+Install the CPU version of PyTorch:
 
-
-\# Activate virtual environment (Windows CMD)
-
-.venv\\Scripts\\activate
-
-
-
-\# Upgrade pip
-
+```cmd
 python -m pip install --upgrade pip
-
-
-
-\# Install CPU-only PyTorch
-
 pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
 
+Install the remaining dependencies:
 
-
-\# Install backend dependencies
-
+```cmd
 pip install -r requirements.txt
+```
 
+Start the FastAPI server:
 
-
-\# Start backend
-
+```cmd
 uvicorn app.main:app --reload
-
 ```
 
+The backend will be available at:
 
+- API: `http://127.0.0.1:8000`
+- Swagger documentation: `http://127.0.0.1:8000/docs`
 
-Backend URL: `http://127.0.0.1:8000`
+### Frontend
 
+Open another terminal and navigate to the frontend directory:
 
-
-API documentation: `http://127.0.0.1:8000/docs`
-
-
-
-\### Frontend Setup
-
-
-
-Open a second terminal:
-
-
-
-```bash
-
-cd frontend
-
-
-
-\# Install dependencies
-
+```cmd
+cd VoxSense-AI\frontend
 npm install
-
-
-
-\# Start frontend
-
 npm run dev
-
 ```
 
+The frontend will be available at:
 
+`http://localhost:3000`
 
-Frontend URL: `http://localhost:3000`
+**Model downloads:** The pretrained models may need to be downloaded the first time they are initialized. They can subsequently be loaded from the local model cache.
 
+## API Reference
 
-
-\*\*Note:\*\* The first model initialization may require downloading model files. Subsequent runs can use the locally cached models.
-
-
-
-\## 8. API Endpoints
-
-
-
-| Method | Endpoint | Description |
-
+| Method | Endpoint | Purpose |
 |---|---|---|
-
-| GET | `/` | Backend status |
-
-| GET | `/health` | Health check |
-
-| POST | `/api/audio/upload` | Upload audio |
-
-| POST | `/api/audio/{file\_id}/transcribe` | Generate transcript |
-
-| POST | `/api/audio/{file\_id}/analyze` | Perform emotion analysis |
-
-
-
-\## 9. Emotion Categories
-
-
-
-The application currently displays the following emotion categories:
-
-
-
-\- Anger
-
-\- Disgust
-
-\- Fear
-
-\- Joy
-
-\- Neutral
-
-\- Sadness
-
-\- Surprise
-
-
-
-Each category is represented using a distinct color in the transcript and emotional timeline.
-
-
-
-\## 10. Future Improvements
-
-
-
-The following features are planned for future development:
-
-
-
-\- Live microphone recording.
-
-\- Speaker diarization and speaker identification.
-
-\- Real-time emotion visualization.
-
-\- Conversation history and analysis storage.
-
-\- Export reports in PDF format.
-
-\- Improved multimodal fusion and model calibration.
-
-\- Advanced speaker-wise emotion analytics.
-
-
-
-\## 11. Important Limitations
-
-
-
-Emotion predictions are estimates generated by machine learning models. They do not establish a person's actual feelings or psychological state.
-
-
-
-The current fusion weights are experimental and have not been calibrated against a validated evaluation dataset. Prediction accuracy may vary depending on audio quality, language, speaker characteristics, and recording conditions.
-
-
-
-\## 12. Conclusion
-
-
-
-VoxSense AI demonstrates how speech recognition and multimodal emotion analysis can be integrated into a single application.
-
-
-
-By combining textual and acoustic information, the system provides a visual representation of emotional patterns across spoken conversations. Its local-first architecture also makes it suitable for experimentation without relying on paid cloud AI services.
-
-
-
-\---
-
-
-
-\*\*Project:\*\* VoxSense AI  
-
-\*\*Category:\*\* Artificial Intelligence / Machine Learning  
-
-\*\*Architecture:\*\* Next.js Frontend + FastAPI Backend  
-
-\*\*Processing:\*\* Local AI Inference
+| GET | `/` | Backend information |
+| GET | `/health` | Backend health check |
+| POST | `/api/audio/upload` | Upload an audio file |
+| POST | `/api/audio/{file_id}/transcribe` | Generate a transcript |
+| POST | `/api/audio/{file_id}/analyze` | Run emotion analysis |
+
+Interactive API documentation is available through FastAPI Swagger UI at `/docs`.
+
+## Current Development Status
+
+| Component | Status |
+|---|---|
+| Audio upload | Implemented |
+| Speech transcription | Implemented |
+| Text emotion classification | Implemented |
+| Acoustic emotion classification | Implemented |
+| Prediction fusion | Implemented |
+| Emotion-coloured transcript | Implemented |
+| Emotional timeline | Implemented |
+| Model score breakdown | Implemented |
+| Live microphone recording | Planned |
+| Speaker diarization | Planned |
+| Conversation history | Planned |
+| PDF report export | Planned |
+
+## Limitations
+
+- Emotion labels represent model predictions, not verified human emotional states.
+- Prediction quality depends on recording conditions, speech clarity, and model limitations.
+- The current fusion strategy uses experimental equal weights and has not been formally calibrated.
+- Acoustic emotion analysis may be unavailable for very short audio segments.
+- The current pipeline does not yet provide speaker diarization.
+
+## Future Development
+
+Planned improvements include:
+
+- Live microphone recording and analysis.
+- Speaker diarization and speaker-wise emotion tracking.
+- Conversation history and persistent analysis storage.
+- PDF report generation.
+- Improved multimodal fusion and model evaluation.
+- Real-time transcript and emotion visualization.
+
+## Project Information
+
+| Field | Details |
+|---|---|
+| Project | VoxSense AI |
+| Domain | Artificial Intelligence and Machine Learning |
+| Application Type | Web Application |
+| Architecture | Next.js + FastAPI |
+| Inference | Local Processing |
+| Repository | [GitHub](https://github.com/Krishan027/VoxSense-AI) |
 
