@@ -254,14 +254,4 @@ Planned improvements include:
 - Improved multimodal fusion and model evaluation.
 - Real-time transcript and emotion visualization.
 
-## Project Information
-
-| Field | Details |
-|---|---|
-| Project | VoxSense AI |
-| Domain | Artificial Intelligence and Machine Learning |
-| Application Type | Web Application |
-| Architecture | Next.js + FastAPI |
-| Inference | Local Processing |
-| Repository | [GitHub](https://github.com/Krishan027/VoxSense-AI) |
 
