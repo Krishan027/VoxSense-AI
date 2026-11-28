@@ -243,15 +243,6 @@ Interactive API documentation is available through FastAPI Swagger UI at `/docs`
 - Acoustic emotion analysis may be unavailable for very short audio segments.
 - The current pipeline does not yet provide speaker diarization.
 
-## Future Development
 
-Planned improvements include:
-
-- Live microphone recording and analysis.
-- Speaker diarization and speaker-wise emotion tracking.
-- Conversation history and persistent analysis storage.
-- PDF report generation.
-- Improved multimodal fusion and model evaluation.
-- Real-time transcript and emotion visualization.
 
 
