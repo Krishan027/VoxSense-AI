@@ -1,0 +1,48 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python model files
+*.safetensors
+*.pth
+*.pt
+*.bin
+*.onnx
+
+# Frontend
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local audio and uploaded files
+storage/*
+!storage/.gitkeep
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
