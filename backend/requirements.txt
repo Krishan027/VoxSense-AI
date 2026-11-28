@@ -1,0 +1,14 @@
+
+# FastAPI backend
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.33
+
+# Speech recognition
+faster-whisper==1.2.1
+av<19
+
+# Emotion detection
+transformers==5.22.1
+
+
